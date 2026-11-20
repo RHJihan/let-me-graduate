@@ -31,9 +31,9 @@
 
     fundraising: {
       target: null, // null = auto (graduate fee + all accompanying persons). Or set a number.
-      raised: 0, // UPDATE MANUALLY after verifying in your bKash/Rocket app
-      supporters: 0, // UPDATE MANUALLY
-      lastUpdated: '', // optional, YYYY-MM-DD — shown under the dashboard
+      raised: 420, // UPDATE MANUALLY after verifying in your bKash/Rocket app
+      supporters: 2, // UPDATE MANUALLY
+      lastUpdated: '2026-11-20', // optional, YYYY-MM-DD — shown under the dashboard
     },
 
     payment: {
