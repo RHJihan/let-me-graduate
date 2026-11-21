@@ -19,7 +19,7 @@
 
     event: {
       date: '2027-01-12', // YYYY-MM-DD
-      registrationDeadline: '2026-11-20', // last date of registration & fee payment (official site)
+      registrationDeadline: '2026-11-30', // last date of registration & fee payment (official site)
     },
 
     fees: {
