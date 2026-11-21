@@ -33,7 +33,10 @@
       target: null, // null = auto (graduate fee + all accompanying persons). Or set a number.
       raised: 420, // UPDATE MANUALLY after verifying in your bKash/Rocket app
       supporters: 2, // UPDATE MANUALLY
-      lastUpdated: '2026-11-20', // optional, YYYY-MM-DD — shown under the dashboard
+      // 'auto' = today's date, refreshed daily, but never later than lastUpdatedMax.
+      // Or set a fixed 'YYYY-MM-DD'. Leave '' to hide. Shown under the dashboard.
+      lastUpdated: 'auto',
+      lastUpdatedMax: '2026-11-30', // YYYY-MM-DD — the date stops advancing after this day
     },
 
     payment: {
@@ -48,7 +51,7 @@
     },
 
     contact: {
-      label: '', // e.g. 'ইমেইল' or 'Facebook'
+      label: '', // e.g. 'email' or 'Facebook'
       value: '', // e.g. 'you@example.com' or a profile URL. Leave empty to hide.
     },
 
@@ -93,6 +96,18 @@
     if (!m) return null;
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  /**
+   * Resolve the "last updated" date.
+   * 'auto' -> today (local), capped at `max`. A fixed 'YYYY-MM-DD' is used as-is.
+   */
+  function resolveLastUpdated(fund) {
+    if (String(fund.lastUpdated).toLowerCase() !== 'auto') return parseLocalDate(fund.lastUpdated);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const max = parseLocalDate(fund.lastUpdatedMax);
+    return max && today > max ? max : today;
   }
 
   const toSafeAmount = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
@@ -463,7 +478,7 @@
     document.documentElement.classList.add('js');
     const d = computeDerived(CONFIG);
     const eventDate = parseLocalDate(CONFIG.event.date);
-    const lastUpdated = parseLocalDate(CONFIG.fundraising.lastUpdated);
+    const lastUpdated = resolveLastUpdated(CONFIG.fundraising);
 
     bindText({
       total: formatTaka(d.total),
