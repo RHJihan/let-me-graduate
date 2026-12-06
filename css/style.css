@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Operation: Let Me Graduate — styles
+   Operation: Let Me Graduate: styles
    Mobile-first. Dark navy + yellow/orange.
    ========================================================================== */
 
@@ -563,6 +563,16 @@ img, svg { max-width: 100%; display: block; }
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
 }
 .dash__mood { font-weight: 600; color: #ffd9b8; margin-bottom: 24px; }
+.dash__status {
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  background: rgba(255, 122, 26, 0.12);
+  border: 1px solid rgba(255, 122, 26, 0.35);
+  border-radius: var(--radius);
+  color: #ffc9a3;
+  font-weight: 600;
+}
+.dash__status[hidden], [data-open-only][hidden] { display: none; }
 
 .stats { list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .stat {

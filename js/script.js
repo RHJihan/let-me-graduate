@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Operation: Let Me Graduate — behaviour
+   Operation: Let Me Graduate: behaviour
    No dependencies. Everything the page shows about money derives from CONFIG.
    ========================================================================== */
 (function () {
   'use strict';
 
   /* ------------------------------------------------------------------------
-     CENTRAL CONFIGURATION — edit this block only.
+     CENTRAL CONFIGURATION: edit this block only.
      ------------------------------------------------------------------------ */
   const CONFIG = {
     campaign: {
@@ -14,12 +14,15 @@
       description:
         'চার বছর ইঞ্জিনিয়ারিং পড়লাম, এখন বাবা-মাকে নিয়ে নিজের সমাবর্তনে ঢুকতে চাঁদা তুলতে হচ্ছে। প্রতিবাদটা সার্কাজম করে, কিন্তু টাকা পাঠালে সেটা সত্যিই পৌঁছায়।',
       shareText:
-        'ডিগ্রি পেয়েছি, কিন্তু সমাবর্তনে ঢোকার টাকা নেই 🎓 বাবা-মাকে নিয়ে যেতে লাগবে {total}! একটা ব্যঙ্গাত্মক প্রতিবাদ — দেখে আসুন:',
+        'ডিগ্রি পেয়েছি, কিন্তু সমাবর্তনে ঢোকার টাকা নেই 🎓 বাবা-মাকে নিয়ে যেতে লাগবে {total}! একটা ব্যঙ্গাত্মক প্রতিবাদ, দেখে আসুন:',
     },
 
     event: {
       date: '2027-01-12', // YYYY-MM-DD
-      registrationDeadline: '2026-11-30', // last date of registration & fee payment (official site)
+      registrationDeadline: '2026-11-30', // last date of registration & fee payment (official site), inclusive
+      // All date logic (deadline, countdown, "last updated") runs on this clock, not the visitor's,
+      // so someone abroad sees the same state as someone in Khulna.
+      timeZone: 'Asia/Dhaka',
     },
 
     fees: {
@@ -30,13 +33,19 @@
     },
 
     fundraising: {
+      // 'auto'   = open until the end of registrationDeadline (in event.timeZone), closed afterwards.
+      // 'open'   = force open (e.g. if the deadline is extended and you haven't updated it yet).
+      // 'closed' = force closed early.
+      // When closed, the dashboard shows final results; payment methods stay up with a no-pressure note,
+      // while the amount picker and share appeal are hidden.
+      status: 'auto',
       target: null, // null = auto (graduate fee + all accompanying persons). Or set a number.
-      raised: 420, // UPDATE MANUALLY after verifying in your bKash/Rocket app
-      supporters: 2, // UPDATE MANUALLY
+      raised: 7000, // UPDATE MANUALLY after verifying in your bKash/Rocket app
+      supporters: 1, // UPDATE MANUALLY
       // 'auto' = today's date, refreshed daily, but never later than lastUpdatedMax.
       // Or set a fixed 'YYYY-MM-DD'. Leave '' to hide. Shown under the dashboard.
       lastUpdated: 'auto',
-      lastUpdatedMax: '2026-11-30', // YYYY-MM-DD — the date stops advancing after this day
+      lastUpdatedMax: '2027-01-12', // YYYY-MM-DD; the date stops advancing after this day. '' = registrationDeadline
     },
 
     payment: {
@@ -62,10 +71,10 @@
       { amount: 50, emoji: '🫶', name: 'নৈতিক সমর্থন', message: 'এক কাপ চা আর দুইটা সিঙ্গাড়ার বাজেট আপনি আমার সমাবর্তনে লগ্নি করছেন। নৈতিক সমর্থন সাদরে গৃহীত।' },
       { amount: 100, emoji: '🩹', name: 'ক্ষুদ্র আর্থিক হস্তক্ষেপ', message: 'ছোট, কিন্তু হস্তক্ষেপ তো হস্তক্ষেপই। বড় বড় বেইলআউটও এভাবেই শুরু হয়।' },
       { amount: 200, emoji: '🚨', name: 'জরুরি ইঞ্জিনিয়ারিং তহবিল', message: 'জরুরি তহবিল সক্রিয় করা হলো। গাউনের অন্তত একটা হাতা এখন আপনার স্পন্সরে।' },
-      { amount: 500, emoji: '🏅', name: 'সম্মানিত স্পন্সর', message: 'আপনাকে ‘সম্মানিত স্পন্সর’ ঘোষণা করা হলো। ক্রেস্ট দিতে পারছি না — ক্রেস্টের টাকাটাও তো আপনার কাছেই চাইতে হতো।' },
+      { amount: 500, emoji: '🏅', name: 'সম্মানিত স্পন্সর', message: 'আপনাকে ‘সম্মানিত স্পন্সর’ ঘোষণা করা হলো। ক্রেস্ট দিতে পারছি না; ক্রেস্টের টাকাটাও তো আপনার কাছেই চাইতে হতো।' },
       { amount: 1000, emoji: '🦸', name: 'জাতীয় বীর', message: 'জাতীয় বীর শনাক্ত হয়েছে! সমাবর্তনের ছবিতে মনে মনে আপনাকে ট্যাগ করা হবে।' },
     ],
-    customTier: { name: 'নিজস্ব ফর্মুলা', message: 'নিজের অঙ্ক নিজেই কষেছেন — ইঞ্জিনিয়ারসুলভ আচরণ। যেকোনো অঙ্কই সমান আদরে গৃহীত।' },
+    customTier: { name: 'নিজস্ব ফর্মুলা', message: 'নিজের অঙ্ক নিজেই কষেছেন। ইঞ্জিনিয়ারসুলভ আচরণ। যেকোনো অঙ্কই সমান আদরে গৃহীত।' },
 
     // Shown under the progress bar. First entry whose `upTo` >= percent funded wins.
     progressMoods: [
@@ -76,6 +85,17 @@
       { upTo: 99, text: 'প্রায় হয়ে গেছে। মা শাড়ি বাছতে শুরু করেছেন।' },
       { upTo: Infinity, text: 'লক্ষ্য পূরণ! আপনারা সত্যিই আমাকে গ্র্যাজুয়েট হতে দিলেন। 🎉' },
     ],
+    // While open: replaces the percentage mood once my own graduate fee is covered (but target isn't).
+    feeCoveredMood: '{raised} উঠে গেছে, আমার নিজের রেজিস্ট্রেশন ফি পুরোটাই কভার! গাউনটা নিশ্চিত, এবার বাবা-মায়ের আসনের পালা।',
+
+    // Shown under the progress bar after the campaign closes. {raised} = amount raised.
+    closedMoods: {
+      none: 'রেজিস্ট্রেশনের সময় শেষ। মানিব্যাগে বাতাস ছাড়া কিছু ওঠেনি। তবু যাঁরা শেয়ার করেছেন, পাশে ছিলেন, সবাইকে ধন্যবাদ।',
+      partial: 'রেজিস্ট্রেশনের সময় শেষ। উঠেছে {raised}। পুরো ফি না হলেও এর প্রতিটা টাকা আমার কাছে ডিগ্রির মতোই দামি। ধন্যবাদ।',
+      feeCovered:
+        'অভিযান শেষ, আর ফলাফলটা মাথা উঁচু করার মতো: উঠেছে {raised}। আমার নিজের রেজিস্ট্রেশন ফি পুরোটাই আপনারা দিয়ে দিয়েছেন। গাউন পরে মঞ্চে উঠব আপনাদের ভরসায়; সার্টিফিকেট হাতে নেওয়ার মুহূর্তের হাততালিটা আপনাদের পাওনা। 🎓',
+      funded: 'লক্ষ্য পূরণ করেই অভিযান শেষ! আপনারা সত্যিই আমাকে গ্র্যাজুয়েট হতে দিলেন। 🎉',
+    },
   };
 
   /* ------------------------------------------------------------------------
@@ -98,22 +118,61 @@
     return Number.isNaN(d.getTime()) ? null : d;
   }
 
+  const isISODate = (str) => parseLocalDate(str) !== null;
+
+  /**
+   * Today's calendar date as 'YYYY-MM-DD' in the campaign's time zone.
+   * For testing, `?asOf=YYYY-MM-DD` in the URL overrides it (e.g. ?asOf=2026-12-01).
+   */
+  function todayISO(timeZone) {
+    const override = new URLSearchParams(window.location.search).get('asOf');
+    if (isISODate(override)) return override;
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' })
+        .formatToParts(new Date())
+        .reduce((acc, p) => ((acc[p.type] = p.value), acc), {});
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    } catch (e) {
+      // Unknown time zone or no Intl time-zone support: fall back to the visitor's clock.
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+  }
+
+  /** Whole calendar days from one 'YYYY-MM-DD' to another (DST-safe: computed in UTC). */
+  function daysBetween(fromISO, toISO) {
+    const utc = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+    return Math.round((utc(toISO) - utc(fromISO)) / 86400000);
+  }
+
+  /**
+   * 'open' or 'closed'. In 'auto' the deadline day itself is still open (inclusive);
+   * the campaign closes at the first moment of the next day in the campaign's time zone.
+   */
+  function resolvePhase(cfg, today) {
+    const status = String(cfg.fundraising.status || 'auto').toLowerCase();
+    if (status === 'open' || status === 'closed') return status;
+    const deadline = cfg.event.registrationDeadline;
+    return isISODate(deadline) && today > deadline ? 'closed' : 'open';
+  }
+
   /**
    * Resolve the "last updated" date.
-   * 'auto' -> today (local), capped at `max`. A fixed 'YYYY-MM-DD' is used as-is.
+   * 'auto' -> today (campaign time zone), capped at lastUpdatedMax (default: registration deadline).
+   * A fixed 'YYYY-MM-DD' is used as-is.
    */
-  function resolveLastUpdated(fund) {
+  function resolveLastUpdated(cfg, today) {
+    const fund = cfg.fundraising;
     if (String(fund.lastUpdated).toLowerCase() !== 'auto') return parseLocalDate(fund.lastUpdated);
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const max = parseLocalDate(fund.lastUpdatedMax);
-    return max && today > max ? max : today;
+    const max = [fund.lastUpdatedMax, cfg.event.registrationDeadline].find(isISODate);
+    return parseLocalDate(max && today > max ? max : today);
   }
 
   const toSafeAmount = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
 
   /* ------------------------------------------------------------------------
-     Derived values — single source for everything rendered
+     Derived values: single source for everything rendered
      ------------------------------------------------------------------------ */
   function computeDerived(cfg) {
     const graduateFee = toSafeAmount(cfg.fees.graduate);
@@ -131,9 +190,20 @@
     return { graduateFee, guestFee, guests, guestsTotal, total, target, raised, supporters, remaining, ratio };
   }
 
-  function pickMood(moods, ratio) {
-    const pct = Math.floor(ratio * 100);
-    const hit = moods.find((m) => pct <= m.upTo);
+  function pickMood(cfg, d, phase) {
+    const fill = (text) => String(text || '').replace('{raised}', formatTaka(d.raised));
+    const funded = d.target > 0 && d.raised >= d.target;
+    const feeCovered = d.graduateFee > 0 && d.raised >= d.graduateFee;
+
+    if (phase === 'closed') {
+      const m = cfg.closedMoods || {};
+      if (funded) return fill(m.funded);
+      if (feeCovered) return fill(m.feeCovered);
+      return fill(d.raised > 0 ? m.partial : m.none);
+    }
+    if (!funded && feeCovered && cfg.feeCoveredMood) return fill(cfg.feeCoveredMood);
+    const pct = Math.floor(d.ratio * 100);
+    const hit = cfg.progressMoods.find((m) => pct <= m.upTo);
     return hit ? hit.text : '';
   }
 
@@ -242,16 +312,16 @@
     }
   }
 
-  function renderCountdown(cfg) {
+  function renderCountdown(cfg, today) {
     const node = $('[data-countdown]');
-    const eventDate = parseLocalDate(cfg.event.date);
-    if (!node || !eventDate) return;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const days = Math.round((eventDate - today) / 86400000);
-    const deadline = parseLocalDate(cfg.event.registrationDeadline);
-    const deadlineDays = deadline ? Math.round((deadline - today) / 86400000) : -1;
-    if (deadlineDays > 0) node.textContent = `⏳ ফি জমার শেষ দিন ${dateFmt.format(deadline)} — হাতে আছে ${formatNumber(deadlineDays)} দিন। টাকা নেই একটাও।`;
+    const { date, registrationDeadline } = cfg.event;
+    if (!node || !isISODate(date)) return;
+    const days = daysBetween(today, date);
+    const deadline = parseLocalDate(registrationDeadline);
+    const deadlineDays = deadline ? daysBetween(today, registrationDeadline) : -1;
+    if (deadline && deadlineDays < 0 && days > 0)
+      node.textContent = `🔒 রেজিস্ট্রেশন বন্ধ হয়েছে ${dateFmt.format(deadline)}। সমাবর্তনের আর ${formatNumber(days)} দিন বাকি।`;
+    else if (deadlineDays > 0) node.textContent = `⏳ ফি জমার শেষ দিন ${dateFmt.format(deadline)}, হাতে আছে ${formatNumber(deadlineDays)} দিন। টাকা নেই একটাও।`;
     else if (deadlineDays === 0) node.textContent = '⏳ ফি জমার শেষ দিন আজই। টাকা নেই একটাও।';
     else if (days > 0) node.textContent = `⏳ হাতে সময় আছে ${formatNumber(days)} দিন। টাকা নেই একটাও।`;
     else if (days === 0) node.textContent = '🎓 আজই সেই দিন!';
@@ -263,11 +333,27 @@
     const node = $('[data-contact]');
     const { label, value } = cfg.contact || {};
     if (!node || !value) return;
-    node.append('কোনো প্রশ্ন, সন্দেহ বা হিসাব জানতে চাইলে যোগাযোগ করুন — ' + (label ? label + ': ' : ''));
+    node.append('কোনো প্রশ্ন, সন্দেহ বা হিসাব জানতে চাইলে যোগাযোগ করুন: ' + (label ? label + ': ' : ''));
     if (/^https?:\/\//.test(value)) node.append(el('a', { href: value, target: '_blank', rel: 'noopener noreferrer', text: value }));
     else if (/^[^@\s]+@[^@\s]+$/.test(value)) node.append(el('a', { href: 'mailto:' + value, text: value }));
     else node.append(value);
     node.hidden = false;
+  }
+
+  /**
+   * Switch the page into its post-deadline state. Markup hooks:
+   *   [data-open-only]   hidden once closed (amount picker, share appeal, step numbers)
+   *   [data-closed-only] shown once closed
+   *   [data-closed-text] text replaced with this attribute's value once closed
+   *   [data-closed-href] href replaced with this attribute's value once closed
+   */
+  function applyPhase(phase) {
+    document.documentElement.dataset.phase = phase;
+    if (phase !== 'closed') return;
+    $$('[data-open-only]').forEach((n) => { n.hidden = true; });
+    $$('[data-closed-only]').forEach((n) => { n.hidden = false; });
+    $$('[data-closed-text]').forEach((n) => { n.textContent = n.dataset.closedText; });
+    $$('[data-closed-href]').forEach((n) => n.setAttribute('href', n.dataset.closedHref));
   }
 
   /* ------------------------------------------------------------------------
@@ -284,7 +370,7 @@
       const serviceName = $('h4', card).textContent;
 
       if (!isAccountConfigured(raw)) {
-        numberNode.textContent = 'নম্বর এখনো বসানো হয়নি — শীঘ্রই আসছে';
+        numberNode.textContent = 'নম্বর এখনো বসানো হয়নি, শীঘ্রই আসছে';
         numberNode.classList.add('is-pending');
         button.disabled = true;
         return;
@@ -478,7 +564,10 @@
     document.documentElement.classList.add('js');
     const d = computeDerived(CONFIG);
     const eventDate = parseLocalDate(CONFIG.event.date);
-    const lastUpdated = resolveLastUpdated(CONFIG.fundraising);
+    const today = todayISO(CONFIG.event.timeZone);
+    const phase = resolvePhase(CONFIG, today);
+    const lastUpdated = resolveLastUpdated(CONFIG, today);
+    const deadline = parseLocalDate(CONFIG.event.registrationDeadline);
 
     bindText({
       total: formatTaka(d.total),
@@ -490,7 +579,10 @@
       remaining: formatTaka(d.remaining),
       supporters: formatNumber(d.supporters),
       percent: formatPercent(d.ratio),
-      mood: pickMood(CONFIG.progressMoods, d.ratio),
+      mood: pickMood(CONFIG, d, phase),
+      closedNotice: deadline
+        ? `🔒 রেজিস্ট্রেশন ও ফি জমার শেষ দিন ছিল ${dateFmt.format(deadline)}। অভিযান আনুষ্ঠানিকভাবে শেষ। নিচের সংখ্যাগুলোই চূড়ান্ত হিসাব।`
+        : '🔒 অভিযান আনুষ্ঠানিকভাবে শেষ। নিচের সংখ্যাগুলোই চূড়ান্ত হিসাব।',
       eventDate: eventDate ? dateFmt.format(eventDate) : '',
       lastUpdated: lastUpdated ? `সর্বশেষ আপডেট: ${dateFmt.format(lastUpdated)}।` : '',
       excessPolicy: CONFIG.excessFundsPolicy,
@@ -499,7 +591,8 @@
 
     renderFeeRows(d);
     renderProgress(d);
-    renderCountdown(CONFIG);
+    applyPhase(phase);
+    renderCountdown(CONFIG, today);
     renderContact(CONFIG);
     initPaymentCards(CONFIG);
     initBanglaQr(CONFIG);

@@ -78,6 +78,13 @@ Remaining amount, percentage, the progress bar and the mood line under it are al
 |---|---|
 | `campaign.title`, `campaign.shareText` | Share dialog text (`{total}` is replaced with the total fee) |
 | `event.date`, `event.registrationDeadline` | Dates shown in the bill section and the countdown line |
+| `event.timeZone` | Clock used for every date check (default `Asia/Dhaka`), so all visitors see the same state |
+| `fundraising.status` | `'auto'` closes the campaign after the last day of `registrationDeadline`; `'open'` / `'closed'` force it |
+| `feeCoveredMood`, `closedMoods` | Dashboard mood line once the graduate fee is covered, and after the campaign closes (`{raised}` = amount raised) |
+
+### After the registration deadline
+
+From the day after `event.registrationDeadline` (in `event.timeZone`), the page switches to a closed state: the amount picker and share appeal are hidden, while the payment methods stay available under a low-key "campaign over, but the numbers stay open" note; the header donate buttons point to the results, the dashboard shows a "campaign closed" notice and final figures, and the countdown shows the days left until the event. To preview any date, add `?asOf=YYYY-MM-DD` to the URL, e.g. `index.html?asOf=2026-12-01`.
 | `fees.graduate`, `fees.accompanyingPerson` | Published fees (currently ৳7,000 and ৳4,000) |
 | `fees.accompanyingPersons` | One label per guest. Add or remove an entry and the bill and total update |
 | `contact.label`, `contact.value` | Contact line in the transparency section. Hidden while `value` is empty |
